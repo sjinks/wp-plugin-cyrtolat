@@ -212,6 +212,24 @@ class Test_Plugin extends WP_UnitTestCase /* NOSONAR */ {
 		self::assertEquals( 'testova-poznachka-3', $tag3->slug );
 	}
 
+	public function testKeepsPostSlugWhenTransliterationIsEmpty(): void {
+		update_option( Plugin::OPTIONS_KEY, [ 'posts' => 1 ] );
+		Plugin::instance()->reinstall_hooks();
+
+		$post = $this->factory->post->create_and_get( [ 'post_title' => '東京', 'post_name' => sanitize_title( '大阪' ) ] );
+		self::assertInstanceOf( WP_Post::class, $post );
+		self::assertSame( sanitize_title( '大阪' ), $post->post_name );
+	}
+
+	public function testKeepsTermSlugWhenTransliterationIsEmpty(): void {
+		update_option( Plugin::OPTIONS_KEY, [ 'terms' => 1 ] );
+		Plugin::instance()->reinstall_hooks();
+
+		$tag = $this->factory->tag->create_and_get( [ 'name' => '東京' ] );
+		self::assertInstanceOf( WP_Term::class, $tag );
+		self::assertSame( sanitize_title( '東京' ), $tag->slug );
+	}
+
 	public function testFiles(): void {
 		global $locale;
 		$locale = 'uk';

@@ -265,7 +265,11 @@ final class Plugin {
 		 * @psalm-var array{post_name: string, post_status: string, post_type: string, post_parent: positive-int} $data
 		 * @psalm-var array{ID: positive-int|null} $args
 		 */
-		$name              = $this->transliterate( urldecode( $data['post_name'] ), 'post_name' );
+		$name = $this->transliterate( urldecode( $data['post_name'] ), 'post_name' );
+		if ( '' === $name ) {
+			return $data;
+		}
+
 		$data['post_name'] = wp_unique_post_slug( $name, $args['ID'] ?? 0, $data['post_status'], $data['post_type'], $data['post_parent'] );
 		return $data;
 	}
@@ -291,7 +295,12 @@ final class Plugin {
 	 */
 	public function wp_insert_term_data( $data, $_taxonomy, $args ): array {
 		/** @psalm-var array{'slug': string} $data */
-		$data['slug'] = wp_unique_term_slug( $this->transliterate( urldecode( $data['slug'] ), 'term' ), (object) $args );
+		$slug = $this->transliterate( urldecode( $data['slug'] ), 'term' );
+		if ( '' === $slug ) {
+			return $data;
+		}
+
+		$data['slug'] = wp_unique_term_slug( $slug, (object) $args );
 		return $data;
 	}
 
